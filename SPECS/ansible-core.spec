@@ -15,7 +15,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId 4cafc937f065468ab9504ac985701c7f9ba24ed0
+%global commitId cb779ee9bb0909dc87dc339da102f98936c1c178
 %global python39_sitelib /usr/lib/python3.9/site-packages/
 
 # RHEL and Fedora add -s to the shebang line.  We do *not* use -s -E -S or -I
@@ -33,15 +33,16 @@
 # These control which bundled dep versions we pin against
 %global packaging_version 20.4
 %global pyparsing_version 2.4.7
+%global straightplugin_version 1.4.1
 
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.11.3
+Version: 2.12.0
 %if 0%{?nightly}
 Release: 0.1.%{snap}%{?dist}
 %else
-Release: 4%{?dist}
+Release: 1%{?dist}
 %endif
 
 Group: Development/Libraries
@@ -49,7 +50,7 @@ License: GPLv3+
 %if 0%{?nightly}
 Source0: %{name}-%{version}%{nightly_pretag}.tar.gz
 %else
-Source0: ansible-4cafc937f065468ab9504ac985701c7f9ba24ed0.tar.gz
+Source0: ansible-%{commitId}.tar.gz
 %endif
 Source1: ansible-test-data-files.txt
 
@@ -68,7 +69,7 @@ Obsoletes: ansible-base
 
 # ... and provide 'ansible' so that old packages still work without updated
 # spec files.
-#Provides: ansible
+# Provides: ansible
 
 # Bundled provides that are sprinkled throughout the codebase.
 Provides: bundled(python-backports-ssl_match_hostname) = 3.7.0.1
@@ -79,6 +80,7 @@ Provides: bundled(python-six) = 1.13.0
 # Things we explicitly bundle via src rpm, and put in ansible._vendor
 Provides: bundled(python-packaging) = %{packaging_version}
 Provides: bundled(python-pyparsing) = %{pyparsing_version}
+Provides: bundled(python-straightplugin) = %{straightplugin_version}
 
 BuildRequires: python3-devel
 BuildRequires: python3-docutils
@@ -89,7 +91,7 @@ BuildRequires: python3-resolvelib
 BuildRequires: python3-rpm-macros
 BuildRequires: python3-setuptools
 BuildRequires: python3-wheel
-BuildRequires: make
+BuildRequires: make git-core
 
 Requires: git
 Requires: python3
@@ -209,6 +211,22 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Mon Nov 08 2021 Dimitri Savineau <dsavinea@redhat.com> - 2.12.0-1
+- ansible-core 2.12.0-1
+
+* Tue Oct 12 2021 Christian Adams <chadams@redhat.com> - 2.11.6-1
+- ansible-core 2.11.6-1, fix CVE-2021-3620, ansible-connection module
+  no long discloses sensitive info.
+
+* Wed Oct 06 2021 Yanis Guenane <yguenane@redhat.com> - 2.11.5-3
+- ansible-core 2.11.5-3, add virtual provide for straightplugin
+
+* Wed Sep 15 2021 Josh Boyer <jwboyer@redhat.com> - 2.11.5-2
+- ansible-core 2.11.5-2
+
+* Mon Sep 13 2021 Josh Boyer <jwboyer@redhat.com> - 2.11.3-3
+- Bump for build
+
 * Wed Jul 21 2021 Paul Belanger <pabelanger@redhat.com> - 2.11.3-2
 - Add git dependency for ansible-galaxy CLI command.
 
