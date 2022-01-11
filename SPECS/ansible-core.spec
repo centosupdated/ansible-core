@@ -15,7 +15,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId cb779ee9bb0909dc87dc339da102f98936c1c178
+%global commitId f00f12393b9675fb3645bc17f857bcc201921e61
 %global python39_sitelib /usr/lib/python3.9/site-packages/
 
 # RHEL and Fedora add -s to the shebang line.  We do *not* use -s -E -S or -I
@@ -38,7 +38,7 @@
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.12.0
+Version: 2.12.1
 %if 0%{?nightly}
 Release: 0.1.%{snap}%{?dist}
 %else
@@ -211,6 +211,9 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Tue Dec 07 2021 James Marshall <jamarsha@redhat.com> - 2.12.1-1
+- ansible-core 2.12.1-1
+
 * Mon Nov 08 2021 Dimitri Savineau <dsavinea@redhat.com> - 2.12.0-1
 - ansible-core 2.12.0-1
 
