@@ -7,7 +7,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId 6c75cf5c83da044d1fd69bc444ce4de50d728d09
+%global commitId 0ee3815c555ce16e1749a26ce5478eeea72b91a8
 %global python38_sitelib /usr/lib/python3.8/site-packages/
 
 # NOTE(pabelanger): Don't auto add pwsh as Requires for ansible-test. We do
@@ -34,8 +34,8 @@
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.12.2
-Release: 3%{?dist}
+Version: 2.12.3
+Release: 1%{?dist}
 ExcludeArch: i686
 
 Group: Development/Libraries
@@ -194,9 +194,8 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %exclude %{_bindir}/ansible-test
 %config(noreplace) %{_sysconfdir}/ansible/
 %doc README.rst PKG-INFO COPYING
-# TODO(pabelanger): uncomment once we move back to tagged releases
-# %doc changelogs/CHANGELOG-v2.*.rst
-#%doc %{_mandir}/man1/ansible*
+%doc changelogs/CHANGELOG-v2.*.rst
+# %doc %{_mandir}/man1/ansible*
 %{_datadir}/ansible/
 %{python38_sitelib}/ansible*
 %exclude %{python38_sitelib}/ansible_test
@@ -206,6 +205,10 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python38_sitelib}/ansible_test
 
 %changelog
+* Mon Mar 14 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.12.3-1
+- ansible-core 2.12.3 release
+- re-enable changelog and manpages
+
 * Mon Mar 07 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.12.2-3
 - replace Obsolete to Conflicts
 
