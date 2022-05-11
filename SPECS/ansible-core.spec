@@ -7,7 +7,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId bfd93c835afdca638fe0757d64a9a2a4e7e72cdc
+%global commitId b104478f171a4030c0cd96ef4d99db65bf04dceb
 %global python38_sitelib /usr/lib/python3.8/site-packages/
 
 # NOTE(pabelanger): Don't auto add pwsh as Requires for ansible-test. We do
@@ -34,7 +34,7 @@
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.12.4
+Version: 2.12.5
 Release: 1%{?dist}
 ExcludeArch: i686
 
@@ -205,6 +205,9 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python38_sitelib}/ansible_test
 
 %changelog
+* Mon May 09 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.12.5-1
+- ansible-core 2.12.5 release
+
 * Mon Apr 11 2022 James Marshall <jamarsha@redhat.com> - 2.12.4-1
 - ansible-core 2.12.4 release
 
