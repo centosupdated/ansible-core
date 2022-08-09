@@ -42,7 +42,7 @@ Version: 2.12.2
 %if 0%{?nightly}
 Release: 0.1.%{snap}%{?dist}
 %else
-Release: 1%{?dist}
+Release: 2%{?dist}
 %endif
 
 Group: Development/Libraries
@@ -60,6 +60,8 @@ Source3: pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605.tar.gz
 
 # Deps to build man pages
 Source5: straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed.tar.gz
+
+Patch0: 0001-Fix-final-fact-delegation-77008-77017.patch
 
 URL: http://ansible.com
 
@@ -128,6 +130,7 @@ developed for ansible.
 %setup -q -T -b 3 -n pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605
 %setup -q -T -b 5 -n straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed
 %setup -q -n ansible-%{commitId}
+%patch0 -p 1
 
 %build
 /usr/bin/python3.9 setup.py build
@@ -211,6 +214,9 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Tue Jul 19 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.12.2-2
+- fix facts delegation loop overwrite (rhbz#2108651)
+
 * Tue Feb 01 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.12.2-1
 - ansible-core 2.12.2 release
 
