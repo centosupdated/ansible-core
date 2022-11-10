@@ -7,7 +7,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId 09cf0ed123acc3aa41deea0b81ca0574ac59da65
+%global commitId b14bbf1c11358da8c1f3fad00f095333102ede1c
 %global python39_sitelib /usr/lib/python3.9/site-packages/
 
 # NOTE(pabelanger): Don't auto add pwsh as Requires for ansible-test. We do
@@ -37,7 +37,7 @@
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.13.5
+Version: 2.13.6
 Release: 1%{?dist}
 ExcludeArch: i686
 
@@ -218,6 +218,10 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Mon Nov 07 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.6-1
+- ansible-core 2.13.6 release (rhbz#2141109)
+- fix service_facts module parsing (rhbz#2141111)
+
 * Wed Oct 12 2022 James Marshall <jamarsha@redhat.com> - 2.13.5-1
 - ansible-core 2.13.5 release (rhbz#2134116)
 
