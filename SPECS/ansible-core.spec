@@ -38,7 +38,7 @@
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
 Version: 2.13.3
-Release: 1%{?dist}
+Release: 2%{?dist}
 ExcludeArch: i686
 
 Group: Development/Libraries
@@ -55,6 +55,8 @@ Source6: resolvelib-d935f9fd07246d9641436c7a8e6ae39423374e28.tar.gz
 
 # Deps to build man pages
 Source7: straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed.tar.gz
+
+Patch0: 0001-Use-python-re-to-parse-service-output-in.patch
 
 URL: http://ansible.com
 
@@ -125,6 +127,7 @@ developed for ansible.
 %setup -q -T -b 6 -n resolvelib-d935f9fd07246d9641436c7a8e6ae39423374e28
 %setup -q -T -b 7 -n straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed
 %setup -q -n ansible-%{commitId}
+%patch0 -p 1
 
 # Fix all Python shebangs recursively in ansible-test
 # -p preserves timestamps
@@ -218,6 +221,9 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Thu Dec 08 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.3-2
+- Use python re to parse service output instead of grep (rhbz#2151902)
+
 * Wed Aug 15 2022 James Marshall <jamarsha@redhat.com> - 2.13.3-1
 - ansible-core 2.13.3 release (rhbz#2118475)
 
