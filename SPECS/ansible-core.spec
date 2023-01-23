@@ -36,7 +36,7 @@
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
 Version: 2.13.3
-Release: 1%{?dist}
+Release: 2%{?dist}
 
 Group: Development/Libraries
 License: GPLv3+
@@ -51,6 +51,8 @@ Source5: pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605.tar.gz
 
 # Deps to build man pages
 Source6: straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed.tar.gz
+
+Patch0: 0001-Use-python-re-to-parse-service-output-in.patch
 
 URL: http://ansible.com
 
@@ -121,6 +123,7 @@ developed for ansible.
 %setup -q -T -b 5 -n pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605
 %setup -q -T -b 6 -n straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed
 %setup -q -n ansible-%{commitId}
+%patch0 -p 1
 
 %build
 /usr/bin/python3.9 setup.py build
@@ -207,6 +210,9 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Thu Dec 08 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.3-2
+- Use python re to parse service output instead of grep (rhbz#2151901)
+
 * Mon Aug 15 2022 James Marshall <jamarsha@redhat.com> - 2.13.3-1
 - ansible-core 2.13.3 release (rhbz#2118458)
 
