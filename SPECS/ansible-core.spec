@@ -7,7 +7,7 @@
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
 
-%global commitId ed924d64935b15341731544af6a03b55e9739741
+%global commitId ad9867ca5eb8ba27f827d5d5a7999cfb96ae0986
 %global python39_sitelib /usr/lib/python3.9/site-packages/
 
 # NOTE(pabelanger): Don't auto add pwsh as Requires for ansible-test. We do
@@ -37,8 +37,8 @@
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.14.1
-Release: 1%{?dist}
+Version: 2.14.2
+Release: 2%{?dist}
 ExcludeArch: i686
 
 Group: Development/Libraries
@@ -200,6 +200,8 @@ cp -v docs/man/man1/*.1 %{buildroot}/%{_mandir}/man1/
 cp -pr docs/docsite/rst .
 cp -p lib/ansible_core.egg-info/PKG-INFO .
 
+strip --strip-unneeded %{vendor_path}/markupsafe/_speedups%{python3_ext_suffix}
+
 %files
 %defattr(-,root,root)
 %{_bindir}/ansible*
@@ -218,6 +220,12 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %{python39_sitelib}/ansible_test
 
 %changelog
+* Thu Feb 02 2023 Christian Adams <chadams@redhat.com> - 2.14.2-2
+- fix debuginfo symbols from markupsafe dependency (rhbz#2166414)
+
+* Wed Feb 01 2023 Christian Adams <chadams@redhat.com> - 2.14.2-1
+- ansible-core 2.14.2 release (rhbz#2166414)
+
 * Wed Dec 07 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.14.1-1
 - ansible-core 2.14.1 release (rhbz#2151594)
 
