@@ -1,3 +1,6 @@
+%global __python3 /usr/bin/python3.11
+%global python3_pkgversion 3.11
+
 # We need this because we are no longer noarch, since our bundled deps might
 # conceivably need to compile arch-specific things. But we currently have no
 # useful debuginfo stuff.
@@ -6,12 +9,6 @@
 # Disable shebang munging for specific paths.  These files are data files.
 # ansible-test munges the shebangs itself.
 %global __brp_mangle_shebangs_exclude_from_file %{SOURCE1}
-
-# Filter requires on jinja2 since bundled
-%global __requires_exclude jinja2
-
-%global commitId c1bb0c6ab89a344bdcc07ef66887c310e661e3a6
-%global python39_sitelib /usr/lib/python3.9/site-packages/
 
 # RHEL and Fedora add -s to the shebang line.  We do *not* use -s -E -S or -I
 # with ansible because it has many optional features which users need to
@@ -22,43 +19,41 @@
 %define py2_shbang_opts %{nil}
 %define py3_shbang_opts %{nil}
 
-%define vendor_path %{buildroot}%{python39_sitelib}/ansible/_vendor/
-%define vendor_pip /usr/bin/python3.9 -m pip install --no-deps -v --no-use-pep517 --no-binary :all: -t %{vendor_path}
+%define vendor_path %{buildroot}%{python3_sitelib}/ansible/_vendor/
+%define vendor_pip %{__python3} -m pip install --no-deps -v --no-build-isolation --no-binary :all: -t %{vendor_path}
 
 # These control which bundled dep versions we pin against
 %global jinja2_version 3.1.2
 %global markupsafe_version 2.1.0
 %global packaging_version 20.4
 %global pyparsing_version 2.4.7
-%global straightplugin_version 1.4.1
+%global resolvelib_version 0.5.4
 
 
 Name: ansible-core
 Summary: SSH-based configuration management, deployment, and task execution system
-Version: 2.13.3
-Release: 2%{?dist}
+Version: 2.14.2
+Release: 4%{?dist}
 
 Group: Development/Libraries
 License: GPLv3+
-Source0: ansible-%{commitId}.tar.gz
+Source0: https://files.pythonhosted.org/packages/source/a/ansible-core/ansible-core-%{version}.tar.gz
 Source1: ansible-test-data-files.txt
 
 # And bundled deps
-Source2: jinja2-b08cd4bc64bb980df86ed2876978ae5735572280.tar.gz
-Source3: markupsafe-b5a517506d6cb8091e215a4a89e47db5eee6a68f.tar.gz
-Source4: packaging-ded06cedf6e20680eea0363fac894cb4a09e7831.tar.gz
-Source5: pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605.tar.gz
+Source2: https://files.pythonhosted.org/packages/source/J/Jinja2/Jinja2-%{jinja2_version}.tar.gz
+Source3: https://files.pythonhosted.org/packages/source/M/MarkupSafe/MarkupSafe-%{markupsafe_version}.tar.gz
+Source4: https://files.pythonhosted.org/packages/source/p/packaging/packaging-%{packaging_version}.tar.gz
+Source5: https://files.pythonhosted.org/packages/source/p/pyparsing/pyparsing-%{pyparsing_version}.tar.gz
+Source6: https://files.pythonhosted.org/packages/source/r/resolvelib/resolvelib-%{resolvelib_version}.tar.gz
 
-# Deps to build man pages
-Source6: straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed.tar.gz
-
-Patch0: 0001-Use-python-re-to-parse-service-output-in.patch
+Patch0: remove-bundled-deps-from-requirements.patch
 
 URL: http://ansible.com
 
 # We obsolete old ansible, and any version of ansible-base.
 Obsoletes: ansible < 2.10.0
-Obsoletes: ansible-base
+Obsoletes: ansible-base < 2.11.0
 
 # ... and provide 'ansible' so that old packages still work without updated
 # spec files.
@@ -75,24 +70,20 @@ Provides: bundled(python-jinja2) = %{jinja2_version}
 Provides: bundled(python-markupsafe) = %{markupsafe_version}
 Provides: bundled(python-packaging) = %{packaging_version}
 Provides: bundled(python-pyparsing) = %{pyparsing_version}
-Provides: bundled(python-straightplugin) = %{straightplugin_version}
+Provides: bundled(python-resolvelib) = %{resolvelib_version}
 
-BuildRequires: python3-devel
-BuildRequires: python3-docutils
-BuildRequires: python3-pip
-BuildRequires: python3-pyyaml
-BuildRequires: python3-resolvelib
-BuildRequires: python3-rpm-macros
-BuildRequires: python3-setuptools
-BuildRequires: python3-wheel
+BuildRequires: python%{python3_pkgversion}-devel
+BuildRequires: python%{python3_pkgversion}-pip
+BuildRequires: python%{python3_pkgversion}-pyyaml
+BuildRequires: python%{python3_pkgversion}-rpm-macros
+BuildRequires: python%{python3_pkgversion}-setuptools
+BuildRequires: python%{python3_pkgversion}-wheel
 BuildRequires: make git-core gcc
 
 Requires: git-core
-Requires: python3
-Requires: python3-PyYAML >= 5.1
-Requires: python3-cryptography
-Requires: python3-resolvelib >= 0.5.3
-Requires: python3-six
+Requires: python%{python3_pkgversion}-PyYAML >= 5.1
+Requires: python%{python3_pkgversion}-cryptography
+Requires: python%{python3_pkgversion}-six
 Requires: sshpass
 
 %description
@@ -117,26 +108,25 @@ This package installs the ansible-test command for testing modules and plugins
 developed for ansible.
 
 %prep
-%setup -q -T -b 2 -n jinja2-b08cd4bc64bb980df86ed2876978ae5735572280
-%setup -q -T -b 3 -n markupsafe-b5a517506d6cb8091e215a4a89e47db5eee6a68f
-%setup -q -T -b 4 -n packaging-ded06cedf6e20680eea0363fac894cb4a09e7831
-%setup -q -T -b 5 -n pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605
-%setup -q -T -b 6 -n straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed
-%setup -q -n ansible-%{commitId}
-%patch0 -p 1
+%setup -q -b2 -b3 -b4 -b5 -b6 -n ansible-core-%{version}
+%patch0 -p1
+
+# Fix all Python shebangs recursively in ansible-test
+%{py3_shebang_fix} test/lib/ansible_test
 
 %build
-/usr/bin/python3.9 setup.py build
+%{py3_build}
 
 %install
-/usr/bin/python3.9 setup.py install --root %{buildroot}
+%{py3_install}
 
 # Handle bundled deps:
 %{vendor_pip} \
-  ../jinja2-b08cd4bc64bb980df86ed2876978ae5735572280/ \
-  ../markupsafe-b5a517506d6cb8091e215a4a89e47db5eee6a68f/ \
-  ../packaging-ded06cedf6e20680eea0363fac894cb4a09e7831/ \
-  ../pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605/
+  ../Jinja2-%{jinja2_version}/ \
+  ../MarkupSafe-%{markupsafe_version}/ \
+  ../packaging-%{packaging_version}/ \
+  ../pyparsing-%{pyparsing_version}/ \
+  ../resolvelib-%{resolvelib_version}
 
 # Create system directories that Ansible defines as default locations in
 # ansible/config/base.yml
@@ -178,19 +168,13 @@ mkdir -p %{buildroot}%{_sysconfdir}/ansible/roles/
 cp examples/hosts %{buildroot}%{_sysconfdir}/ansible/
 cp examples/ansible.cfg %{buildroot}%{_sysconfdir}/ansible/
 mkdir -p %{buildroot}/%{_mandir}/man1/
-# Build man pages
 
-mkdir /tmp/_vendor
-/usr/bin/python3.9 -m pip install ../straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed -t /tmp/_vendor --no-build-isolation
-
-# Remove plugins not needed, they bring in more dependencies
-find hacking/build_library/build_ansible/command_plugins ! -name 'generate_man.py' -type f -exec rm -f {} +
-
-PYTHON=python3.9 PYTHONPATH=%{vendor_path}:/tmp/_vendor make docs
 cp -v docs/man/man1/*.1 %{buildroot}/%{_mandir}/man1/
 
 cp -pr docs/docsite/rst .
 cp -p lib/ansible_core.egg-info/PKG-INFO .
+
+strip --strip-unneeded %{vendor_path}/markupsafe/_speedups%{python3_ext_suffix}
 
 %files
 %defattr(-,root,root)
@@ -201,17 +185,48 @@ cp -p lib/ansible_core.egg-info/PKG-INFO .
 %doc changelogs/CHANGELOG-v2.*.rst
 %doc %{_mandir}/man1/ansible*
 %{_datadir}/ansible/
-%{python39_sitelib}/ansible*
-%exclude %{python39_sitelib}/ansible_test
-%exclude %{python39_sitelib}/ansible/_vendor/markupsafe/_speedups.c
+%{python3_sitelib}/ansible*
+%exclude %{python3_sitelib}/ansible_test
+%exclude %{python3_sitelib}/ansible/_vendor/markupsafe/_speedups.c
 
 %files -n ansible-test
 %{_bindir}/ansible-test
-%{python39_sitelib}/ansible_test
+%{python3_sitelib}/ansible_test
+
 
 %changelog
-* Thu Dec 08 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.3-2
-- Use python re to parse service output instead of grep (rhbz#2151901)
+* Mon Feb 13 2023 Dimitri Savineau <dsavinea@redhat.com> - 2.14.2-4
+- rebuild with python 3.11 (rhbz#2169466)
+- remove bundled dependencies from requirements file (rhbz#2152615)
+- add bundled version of resolvelib
+- use PyPi sources
+- remove straightplugin
+- add missing obsoletes constraint
+
+* Wed Feb 01 2023 Dimitri Savineau <dsavinea@redhat.com> - 2.14.2-3
+- fix debuginfo symbols from markupsafe dependency (rhbz#2166433)
+
+* Wed Feb 01 2023 Christian Adams <chadams@redhat.com> - 2.14.2-2
+- fix bogus date in changelog (rhbz#2165763)
+
+* Tue Jan 31 2023 Christian Adams <chadams@redhat.com> - 2.14.2-1
+- ansible-core 2.14.2 release (rhbz#2165763)
+
+* Wed Dec 07 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.14.1-1
+- ansible-core 2.14.1 release (rhbz#2151593)
+
+* Tue Nov 08 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.14.0-1
+- ansible-core 2.14.0 release (rhbz#2141116)
+
+* Mon Nov 07 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.6-1
+- ansible-core 2.13.6 release (rhbz#2140778)
+- fix service_facts module parsing (rhbz#2128801)
+
+* Tue Oct 11 2022 James Marshall <jamarsha@redhat.com> - 2.13.5-1
+- ansible-core 2.13.5 release (rhbz#2133912)
+
+* Thu Oct 06 2022 Dimitri Savineau <dsavinea@redhat.com> - 2.13.4-1
+- ansible-core 2.13.4 release (rhbz#2132807)
 
 * Mon Aug 15 2022 James Marshall <jamarsha@redhat.com> - 2.13.3-1
 - ansible-core 2.13.3 release (rhbz#2118458)
