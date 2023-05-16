@@ -1,7 +1,6 @@
-SOURCES/ansible-c1bb0c6ab89a344bdcc07ef66887c310e661e3a6.tar.gz
-SOURCES/jinja2-b08cd4bc64bb980df86ed2876978ae5735572280.tar.gz
-SOURCES/markupsafe-b5a517506d6cb8091e215a4a89e47db5eee6a68f.tar.gz
-SOURCES/packaging-ded06cedf6e20680eea0363fac894cb4a09e7831.tar.gz
-SOURCES/pyparsing-6a844ee35ca5125490a28dbd6dd2d15b6498e605.tar.gz
-SOURCES/resolvelib-d935f9fd07246d9641436c7a8e6ae39423374e28.tar.gz
-SOURCES/straightplugin-6634ea8e1e89d5bb23804f50e676f196c52c46ed.tar.gz
+SOURCES/Jinja2-3.1.2.tar.gz
+SOURCES/MarkupSafe-2.1.0.tar.gz
+SOURCES/ansible-core-2.14.2.tar.gz
+SOURCES/packaging-20.4.tar.gz
+SOURCES/pyparsing-2.4.7.tar.gz
+SOURCES/resolvelib-0.5.4.tar.gz
